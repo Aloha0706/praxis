@@ -33,7 +33,7 @@
 ---
 
 ## 3. État actuel vérifié
-- **Tests (`npx.cmd vitest run`) :** `16/16` fichiers, `126/126` tests verts (`graphAndSearch.test.ts` optimisé `WeakMap` + cache graphe `O(1)` ; `ecgSimulator.test.ts` vérifie les 27 rythmes sans `NaN`/`Infinity`).
+- **Tests (`npx.cmd vitest run`) :** `16/16` fichiers, `126/126` tests verts (`graphAndSearch.test.ts` optimisé `WeakMap` + cache graphe `O(1)` ; `ecgSimulator.test.ts` vérifie les 28 rythmes sans `NaN`/`Infinity`).
 - **Build (`npm.cmd run build`, soit `tsc -b && vite build`) :** `0` erreur, `0` warning de chunk.
 - **Service Worker (`dist/sw.js`) :** `37` entrées précachées (`2083.14 KiB`) — chunks dédiés `content-ibcc` (`272.91 kB`) + `content-ibcc-2` (`250.43 kB`), `BioEngineView` (`91.21 kB`), `EcgEngine` (`88.09 kB`), `PharmacologyHubScreen` (`49.34 kB`), `ResusHubScreen` (`34.62 kB`), `PediatricsHubScreen` (`34.16 kB`), `TransfusionEngineView` (`31.75 kB`), `AntimicrobialsHubScreen` (`24.19 kB`), `PregnancyHubScreen` (`18.57 kB`), `ImagingEngineView` (`13.07 kB`), `PedagogyHubScreen` (`11.72 kB`), `content-calculators` (`218.57 kB`), `index` à `269.98 kB`.
 - **Avertissement Fast Refresh :** résolu sur `ScoresIndexScreen.tsx` (`resolveToolKind` passé en fonction interne).
@@ -44,7 +44,7 @@
    - `android/app/src/main/java/fr/praxis/clinique/MainActivity.java` : `ViewCompat.setOnApplyWindowInsetsListener` (`systemBars`, fond `#090D16`) + `OnBackPressedCallback` (`webView.goBack()`).
 2. **Moteur ECG — 5 onglets uniformes** (`Mesures`, `FRACHI`, **`Territoires`**, **`Signes`**, **`Scope/Quiz`**)
    - `src/content/ecg/ecgContent.ts`, `src/engines/ecg/EcgEngine.tsx`, `src/engines/ecg/ecgSimulatorEngine.ts`, `src/engines/ecg/EcgSimulatorView.tsx`
-   - **Simulateur ECG (`Scope/Quiz`)** : scope `<canvas>` 60 FPS (grille millimétrée `25 mm/s`, pause/figer, FC masquée en quiz), **27 rythmes** classés en 5 familles (sinusaux, supraventriculaires, BAV, ventriculaires/ACR, PM & spéciaux), **3 modes** (`Explorer` avec fiche FRACHI complète, `Quiz libre` avec explication immédiate & série, `Défi 60 s` avec record local & révision des erreurs). Tests : `src/tests/ecgSimulator.test.ts`.
+   - **Simulateur ECG (`Scope/Quiz`)** : scope `<canvas>` 60 FPS (balayage fixe sweep-bar, grille millimétrée `25 mm/s`, pause/figer, FC masquée en quiz), **28 rythmes** classés en 5 familles (incl. jonctionnel sans P vs tachycardie jonctionnelle à onde P rétrograde négative visible), **3 modes** (`Explorer` avec fiche FRACHI complète, `Quiz libre` avec explication immédiate & série, `Défi 60 s` avec record local & révision des erreurs). Tests : `src/tests/ecgSimulator.test.ts`.
    - Icône iOS `apple-touch-icon` ajoutée dans `index.html`.
    - Onglet `Territoires` (ex-`STEMI`) : 9 territoires coronariens interactifs (ESC ACS 2023) + équivalents STEMI (**Wellens Type A & B** avec **schémas SVG**, **Ondes de de Winter** avec **schéma SVG**, **Critères de Smith modifiés / Sgarbossa** en **checklist cochable interactive** également accessible dans FRACHI lettre `I`).
    - FRACHI enrichi : **`F`** (bradycardie + signes de mauvaise tolérance hémodynamique ERC 2021), **`R`** (double verrou P↔QRS + flutter ~300/min en « toit d’usine » / sous-multiples 2:1–3:1–4:1 vs FA), **`C`** (guide pragmatique BAV 1/2/3, BBD/BBG, HBAG/HBPG).

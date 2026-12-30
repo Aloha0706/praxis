@@ -7,11 +7,11 @@ import {
 } from '../engines/ecg/ecgSimulatorEngine';
 import { BRICKS_BY_ID } from '../content/registry';
 
-describe('Simulateur ECG (27 rythmes & quiz)', () => {
-  it('contient exactement 27 rythmes uniques sans NaN/Infinity sur 8 secondes', () => {
-    expect(ECG_SIM_RHYTHMS).toHaveLength(27);
+describe('Simulateur ECG (28 rythmes & quiz)', () => {
+  it('contient exactement 28 rythmes uniques sans NaN/Infinity sur 8 secondes', () => {
+    expect(ECG_SIM_RHYTHMS).toHaveLength(28);
     const ids = new Set(ECG_SIM_RHYTHMS.map((r) => r.id));
-    expect(ids.size).toBe(27);
+    expect(ids.size).toBe(28);
 
     for (const rhythm of ECG_SIM_RHYTHMS) {
       for (let t = 0; t <= 8; t += 0.02) {
@@ -36,7 +36,12 @@ describe('Simulateur ECG (27 rythmes & quiz)', () => {
 
     expect(ess.length).toBeGreaterThanOrEqual(8);
     expect(blocs.length).toBeGreaterThanOrEqual(8);
-    expect(all).toHaveLength(27);
+    expect(all).toHaveLength(28);
+
+    const retro = ECG_SIM_RHYTHMS.find((r) => r.id === 'sim-junctional-retro');
+    expect(retro).toBeDefined();
+    // Onde P négative rétrograde bien visible à +0,105 s après le pic R
+    expect(retro!.sample(0.105)).toBeLessThan(-0.18);
 
     const q = generateQuizQuestion(ess);
     expect(q.options).toHaveLength(4);

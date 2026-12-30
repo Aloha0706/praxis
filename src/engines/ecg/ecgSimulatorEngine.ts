@@ -82,9 +82,9 @@ function sinusBeat(dt: number, prSec = 0.16, qrsAmp = 1.15): number {
   return pWave(dt, -prSec, 0.14) + narrowQrs(dt, qrsAmp) + tWave(dt, 0.24, 0.28);
 }
 
-/** Spike vertical de pacemaker */
+/** Spike vertical de pacemaker (largeur calibrée pour zéro scintillement à l'écran) */
 function pacerSpike(dt: number, center: number, amp = 0.95): number {
-  return gauss(dt, center, 0.0035, amp);
+  return gauss(dt, center, 0.0065, amp);
 }
 
 /** Onde sinusale périodique avec décalage modulaire */
@@ -336,18 +336,18 @@ export const ECG_SIM_RHYTHMS: EcgRhythmSpec[] = [
   },
   {
     id: 'sim-junctional',
-    name: 'Rythme d’échappement jonctionnel',
-    shortName: 'Jonctionnel',
+    name: 'Rythme jonctionnel (sans onde P visible)',
+    shortName: 'Jonctionnel (sans P)',
     category: 'supraventriculaire',
     pools: ['blocs', 'all'],
     displayHr: '48',
     hrBpm: 48,
     regularity: 'Régulier',
-    pWaves: 'Absentes ou négatives très proches/après le QRS',
-    prInterval: 'Absent ou < 120 ms',
+    pWaves: 'ABSENTES (cachées dans le QRS)',
+    prInterval: 'Absent / non mesurable',
     qrsWidth: 'Fin (< 120 ms)',
-    howToSpot: 'QRS fins réguliers lents (40–60/min) sans onde P sinusale positive devant chaque complexe.',
-    confusers: 'Bradycardie sinusale (P positive devant chaque QRS), RIV (QRS larges < 40/min).',
+    howToSpot: 'QRS fins réguliers lents (40–60/min) sans aucune onde P visible devant ni derrière chaque complexe.',
+    confusers: 'Bradycardie sinusale (onde P positive devant chaque QRS), tachycardie jonctionnelle avec P rétrograde.',
     management: 'Rechercher hyperkaliémie, intoxication digitalique/βB/ICa, ischémie inférieure ou dysfonction sinusale.',
     sample: (t) => {
       const dt = cycleDt(t, 1.25);
@@ -356,22 +356,48 @@ export const ECG_SIM_RHYTHMS: EcgRhythmSpec[] = [
   },
   {
     id: 'sim-acc-junctional',
-    name: 'Rythme jonctionnel accéléré',
+    name: 'Rythme jonctionnel accéléré (sans onde P)',
     shortName: 'Jonctionnel acc.',
     category: 'supraventriculaire',
     pools: ['all'],
     displayHr: '82',
     hrBpm: 82,
     regularity: 'Régulier',
-    pWaves: 'Absentes ou rétrogrades juste après QRS',
+    pWaves: 'Absentes (cachées dans le QRS)',
     prInterval: 'Absent',
     qrsWidth: 'Fin (< 120 ms)',
-    howToSpot: 'Même aspect que le rythme jonctionnel (QRS fins réguliers sans onde P positive), mais FC entre 60 et 100/min.',
+    howToSpot: 'QRS fins réguliers sans onde P visible, mais FC entre 60 et 100/min.',
     confusers: 'Sinusal normal (P positive bien nette devant chaque QRS), TSV (FC > 100–150/min).',
     management: 'Rechercher digitaliques, ischémie, post-chirurgie cardiaque ou hypokaliémie.',
     sample: (t) => {
       const dt = cycleDt(t, 0.73);
-      return narrowQrs(dt, 1.1) + gauss(dt, 0.08, 0.018, -0.1) + tWave(dt, 0.24, 0.25);
+      return narrowQrs(dt, 1.1) + tWave(dt, 0.24, 0.25);
+    },
+  },
+  {
+    id: 'sim-junctional-retro',
+    name: 'Tachycardie jonctionnelle (onde P rétrograde)',
+    shortName: 'Tachy. jonct. (P rétro)',
+    category: 'supraventriculaire',
+    pools: ['essentiel', 'blocs', 'all'],
+    displayHr: '118',
+    hrBpm: 118,
+    regularity: 'Régulier',
+    pWaves: 'NÉGATIVES (rétrogrades) juste APRÈS chaque QRS',
+    prInterval: 'Absent (rapport R-P court)',
+    qrsWidth: 'Fin (< 120 ms)',
+    howToSpot: 'QRS fins réguliers rapides avec une petite onde P négative bien nette nichée juste après le QRS (dépolarisation atriale de bas en haut) avant l’onde T.',
+    confusers: 'Tachycardie sinusale (onde P positive DEVANT le QRS), jonctionnel sans onde P visible.',
+    management: 'Étiologie (digitaliques, ischémie, post-op cardiaque, catécholamines) ; si rapide et mal tolérée → cardioversion / avis cardio.',
+    relatedBrickId: 'sheet-antiarrhythmics',
+    relatedBrickLabel: 'Antiarythmiques',
+    sample: (t) => {
+      const dt = cycleDt(t, 0.508); // ~118/min
+      return (
+        narrowQrs(dt, 1.12) +
+        gauss(dt, 0.105, 0.022, -0.24) + // onde P rétrograde négative bien visible après le QRS
+        tWave(dt, 0.24, 0.24)
+      );
     },
   },
 
@@ -647,12 +673,13 @@ export const ECG_SIM_RHYTHMS: EcgRhythmSpec[] = [
     confusers: 'Rythme électro-entraîné normal (chaque spike déclenche un QRS), asystolie (aucun spike).',
     management: 'URGENCE — augmenter l’énergie (output) si sonde externe, vérifier K⁺/acidose/déplacement sonde, pacing externe si choc.',
     sample: (t) => {
-      const m = ((t % 3.0) + 3.0) % 3.0;
-      const spikes = [0.25, 1.1, 1.95, 2.8];
+      // Période 2,5 s = sous-multiple exact de la fenêtre scope 5,0 s (zéro glissement entre balayages)
+      const m = ((t % 2.5) + 2.5) % 2.5;
+      const spikes = [0.25, 1.08, 1.91];
       let v = 0;
       spikes.forEach((sp, i) => {
         v += pacerSpike(m - sp, 0, 1.05);
-        if (i === 0 || i === 2) {
+        if (i !== 1) {
           v += wideQrs(m - (sp + 0.09), 1.0, true);
         }
       });
