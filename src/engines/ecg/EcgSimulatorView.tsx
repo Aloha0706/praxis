@@ -25,7 +25,7 @@ import {
 type SimMode = 'explorer' | 'quiz' | 'challenge';
 
 const CHALLENGE_BEST_KEY = 'praxis_ecg_challenge_best_v1';
-const WINDOW_SECONDS = 5.5; // largeur visible du scope (~5,5 s à vitesse confortable mobile)
+const WINDOW_SECONDS = 5.0; // 25 grands carreaux de 200 ms (balayage fixe style scope)
 
 function readBestScore(): number {
   try {
@@ -54,7 +54,12 @@ interface EcgCanvasProps {
 
 function EcgMonitorCanvas({ rhythm, paused, showGrid, hideHr = false }: EcgCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const tRef = useRef<number>(0);
+  const tRef = useRef<number>(WINDOW_SECONDS);
+
+  // Remplir immédiatement le scope avec un tracé net dès le changement de rythme
+  useEffect(() => {
+    tRef.current = WINDOW_SECONDS;
+  }, [rhythm.id]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -124,31 +129,51 @@ function EcgMonitorCanvas({ rhythm, paused, showGrid, hideHr = false }: EcgCanva
       const ampPx = cssHeight * 0.31;
       const currentT = tRef.current;
 
-      // Tracé continu type défilement / balayage scope
-      const stepPx = 1.5;
+      // Vrai balayage fixe de moniteur (sweep-bar gauche → droite sans tremblement des QRS)
+      const sweepIdx = Math.floor(currentT / WINDOW_SECONDS);
+      const cursorTime = currentT - sweepIdx * WINDOW_SECONDS;
+      const gapSec = 0.22;
+      const stepPx = 0.5; // sur-échantillonnage fin pour des spikes PM & pics R toujours nets
+
+      const drawSegment = (startX: number, endX: number, baseTime: number) => {
+        if (endX <= startX) return;
+        ctx.beginPath();
+        let started = false;
+        for (let x = startX; x <= endX; x += stepPx) {
+          const sampleT = baseTime + x / pxPerSec;
+          const y = baselineY - rhythm.sample(sampleT) * ampPx;
+          if (!started) {
+            ctx.moveTo(x, y);
+            started = true;
+          } else {
+            ctx.lineTo(x, y);
+          }
+        }
+        ctx.stroke();
+      };
+
+      const cursorX = cursorTime * pxPerSec;
+      const gapEndX = (cursorTime + gapSec) * pxPerSec;
+
       ctx.strokeStyle = '#34d399';
-      ctx.lineWidth = 2.1;
+      ctx.lineWidth = 2.0;
       ctx.lineJoin = 'round';
       ctx.lineCap = 'round';
-      ctx.shadowColor = 'rgba(52, 211, 153, 0.55)';
+      ctx.shadowColor = 'rgba(52, 211, 153, 0.5)';
       ctx.shadowBlur = 4;
-      ctx.beginPath();
-      for (let x = 0; x <= cssWidth; x += stepPx) {
-        const sampleT = currentT - (cssWidth - x) / pxPerSec;
-        const val = rhythm.sample(sampleT);
-        const y = baselineY - val * ampPx;
-        if (x === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.stroke();
+
+      // Segment gauche (balayage courant, immobile)
+      drawSegment(0, cursorX, sweepIdx * WINDOW_SECONDS);
+      // Segment droit (balayage précédent, immobile, effacé progressivement devant la tête)
+      drawSegment(gapEndX, cssWidth, (sweepIdx - 1) * WINDOW_SECONDS);
       ctx.shadowBlur = 0;
 
       // Point lumineux de tête de lecture
-      const headVal = rhythm.sample(currentT);
+      const headVal = rhythm.sample(sweepIdx * WINDOW_SECONDS + cursorTime);
       const headY = baselineY - headVal * ampPx;
       ctx.fillStyle = '#d1fae5';
       ctx.beginPath();
-      ctx.arc(cssWidth - 3, headY, 3, 0, Math.PI * 2);
+      ctx.arc(cursorX, headY, 3, 0, Math.PI * 2);
       ctx.fill();
 
       // Overlay DII & FC
