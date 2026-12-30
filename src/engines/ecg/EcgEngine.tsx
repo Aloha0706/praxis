@@ -24,6 +24,7 @@ import {
 import { BRICKS_BY_ID, CALCULATORS_BY_ID } from '../../content/registry';
 import { ZoomTree } from '../../ui/components/ZoomTree';
 import { SourceFooter } from '../../ui/components/SourceFooter';
+import { EcgSimulatorView } from './EcgSimulatorView';
 
 interface EcgEngineProps {
   populationMode: PopulationMode;
@@ -32,7 +33,7 @@ interface EcgEngineProps {
   onInvokeTool: (toolId: string) => void;
 }
 
-type EcgTab = 'measures' | 'frachi' | 'stemi' | 'patterns';
+type EcgTab = 'measures' | 'frachi' | 'stemi' | 'patterns' | 'simulator';
 type PatternCategoryFilter = 'all' | 'syndromes' | 'electrolytes' | 'toxique-physique';
 
 const ALL_SELECTABLE_LEADS = [
@@ -229,12 +230,12 @@ export function EcgEngine({
 
   return (
     <div className="space-y-4">
-      {/* Switch 4 onglets : Mesures / FRACHI / STEMI / Ions */}
-      <div className="grid grid-cols-4 gap-1 rounded-2xl border border-slate-800 bg-slate-900/90 p-1">
+      {/* Switch 5 onglets uniformes sans trou : Mesures / FRACHI / Territoires / Signes / Scope & Quiz */}
+      <div className="grid grid-cols-6 gap-1 rounded-2xl border border-slate-800 bg-slate-900/90 p-1 sm:grid-cols-5">
         <button
           type="button"
           onClick={() => setTab('measures')}
-          className={`inline-flex min-h-[42px] items-center justify-center gap-1 rounded-xl px-1.5 py-2 text-[11px] font-bold transition-colors ${
+          className={`col-span-3 inline-flex min-h-[42px] items-center justify-center gap-1 rounded-xl px-1.5 py-2 text-[11px] font-bold transition-colors sm:col-span-1 ${
             tab === 'measures'
               ? 'bg-emerald-500/20 text-emerald-200 ring-1 ring-emerald-500/50'
               : 'text-slate-400'
@@ -246,7 +247,7 @@ export function EcgEngine({
         <button
           type="button"
           onClick={() => setTab('frachi')}
-          className={`inline-flex min-h-[42px] items-center justify-center gap-1 rounded-xl px-1.5 py-2 text-[11px] font-bold transition-colors ${
+          className={`col-span-3 inline-flex min-h-[42px] items-center justify-center gap-1 rounded-xl px-1.5 py-2 text-[11px] font-bold transition-colors sm:col-span-1 ${
             tab === 'frachi'
               ? 'bg-emerald-500/20 text-emerald-200 ring-1 ring-emerald-500/50'
               : 'text-slate-400'
@@ -258,7 +259,7 @@ export function EcgEngine({
         <button
           type="button"
           onClick={() => setTab('stemi')}
-          className={`inline-flex min-h-[42px] items-center justify-center gap-1 rounded-xl px-1.5 py-2 text-[11px] font-bold transition-colors ${
+          className={`col-span-2 inline-flex min-h-[42px] items-center justify-center gap-1 rounded-xl px-1.5 py-2 text-[11px] font-bold transition-colors sm:col-span-1 ${
             tab === 'stemi'
               ? 'bg-rose-500/25 text-rose-100 ring-1 ring-rose-500/60'
               : 'text-slate-400'
@@ -270,7 +271,7 @@ export function EcgEngine({
         <button
           type="button"
           onClick={() => setTab('patterns')}
-          className={`inline-flex min-h-[42px] items-center justify-center gap-1 rounded-xl px-1.5 py-2 text-[11px] font-bold transition-colors ${
+          className={`col-span-2 inline-flex min-h-[42px] items-center justify-center gap-1 rounded-xl px-1.5 py-2 text-[11px] font-bold transition-colors sm:col-span-1 ${
             tab === 'patterns'
               ? 'bg-amber-500/20 text-amber-100 ring-1 ring-amber-500/50'
               : 'text-slate-400'
@@ -278,6 +279,18 @@ export function EcgEngine({
         >
           <Zap className="h-3.5 w-3.5 shrink-0" />
           <span>Signes</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab('simulator')}
+          className={`col-span-2 inline-flex min-h-[42px] items-center justify-center gap-1 rounded-xl px-1.5 py-2 text-[11px] font-bold transition-colors sm:col-span-1 ${
+            tab === 'simulator'
+              ? 'bg-cyan-500/20 text-cyan-100 ring-1 ring-cyan-500/50'
+              : 'text-slate-400'
+          }`}
+        >
+          <Activity className="h-3.5 w-3.5 shrink-0" />
+          <span>Scope/Quiz</span>
         </button>
       </div>
 
@@ -743,6 +756,10 @@ export function EcgEngine({
             );
           })}
         </div>
+      )}
+
+      {tab === 'simulator' && (
+        <EcgSimulatorView onNavigateBrick={onNavigateBrick} />
       )}
 
       <SourceFooter
