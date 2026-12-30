@@ -19,7 +19,7 @@ export const APP_VERSION = '0.1.0 — Phase 0 (Squelette)';
  * /* POUR UN PARTAGE PUBLIC : passer à `true` pour afficher l'avertissement en gras
  *    et bien visible sur l'écran d'accueil et le pied de page. *\/
  */
-export const SHOW_PUBLIC_DISCLAIMER = false;
+export const SHOW_PUBLIC_DISCLAIMER = true;
 
 export const PUBLIC_DISCLAIMER_TITLE = 'Aide au raisonnement clinique — Usage informatif';
 export const PUBLIC_DISCLAIMER_TEXT =

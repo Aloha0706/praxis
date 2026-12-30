@@ -10,7 +10,8 @@
 - **Appareil cible :** Google Pixel 8 Pro (Android) + aperçu navigateur local.
 - **Produit :** **Praxis** — PWA médicale **100 % hors-ligne**, mobile-first, mode sombre par défaut, encapsulée avec Capacitor (Android).
 - **Confidentialité :** Zéro backend, zéro compte, zéro donnée patient stockée (`localStorage` réservé uniquement aux préférences : favoris, récents, mode Adulte/Pédiatrie).
-- **Dépôt :** `c:\Users\ithom\Documents\Application test antigravity`
+- **Dépôt GitHub :** `https://github.com/Aloha0706/praxis` (**Public**, branche `main`) — déploiement automatique **GitHub Pages** : `https://aloha0706.github.io/praxis/` (workflow `.github/workflows/deploy-pages.yml`). `SHOW_PUBLIC_DISCLAIMER = true` dans `src/core/config.ts`.
+- **Dépôt local :** `c:\Users\ithom\Documents\Application test antigravity`
 
 ---
 
@@ -171,7 +172,7 @@
    - Grossesse & allaitement (en tenant compte des limites hors-ligne vs CRAT).
    - Répétition espacée / flashcards (à voir, l'utilisateur utilise déjà Anki).
    - Validation clinique humaine des briques `isDemoPhase0: true`.
-   - Éventuel partage open-source (activer le disclaimer public en commentaire/config).
+   - **Retours utilisateurs / feedback** : ajouter un lien discret vers GitHub Issues (ou formulaire de retour d'expérience) pour permettre aux confrères qui testent la PWA publique de signaler des bugs ou proposer des améliorations.
 
 ---
 
